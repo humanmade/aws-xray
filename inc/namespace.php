@@ -1009,6 +1009,11 @@ function redact_metadata( $metadata ) {
 			'pwd',
 			'pass1',
 			'pass2',
+			'authcode',
+			'two-factor-email-code',
+			'two-factor-backup-code',
+			'two-factor-totp-authcode',
+			'two-factor-totp-key',
 		],
 	];
 
