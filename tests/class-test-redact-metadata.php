@@ -34,4 +34,19 @@ class Test_Redact_Metadata extends TestCase {
 		}
 		$this->assertEquals( 'admin', $redacted['$_POST']['log'] );
 	}
+
+	function test_redact_two_factor_totp_rest_setup() {
+		$metadata = [
+			'$_POST' => [
+				'user_id' => '1',
+				'key'     => 'PRCUONRZ',
+				'code'    => '123456',
+			],
+		];
+
+		$redacted = redact_metadata( $metadata );
+		$this->assertEquals( 'REDACTED', $redacted['$_POST']['key'] );
+		$this->assertEquals( 'REDACTED', $redacted['$_POST']['code'] );
+		$this->assertEquals( '1', $redacted['$_POST']['user_id'] );
+	}
 }

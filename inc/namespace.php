@@ -1014,6 +1014,8 @@ function redact_metadata( $metadata ) {
 			'two-factor-backup-code',
 			'two-factor-totp-authcode',
 			'two-factor-totp-key',
+			'key',
+			'code',
 		],
 	];
 
