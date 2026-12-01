@@ -1,10 +1,19 @@
 <?php
+/**
+ * Test coverage for redact_metadata function
+ */
 
 namespace HM\Platform\XRay; // @codingStandardsIgnoreLine inc directory ok.
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Tests for redact_metadata.
+ */
 class Test_Redact_Metadata extends TestCase {
+	/**
+	 * Redacts the login password.
+	 */
 	function test_redact_metadata() {
 		$metadata = [
 			'$_POST' => [
@@ -16,6 +25,9 @@ class Test_Redact_Metadata extends TestCase {
 		$this->assertEquals( 'REDACTED', $redacted['$_POST']['pwd'] );
 	}
 
+	/**
+	 * Redacts Two Factor form fields.
+	 */
 	function test_redact_two_factor_codes() {
 		$keys = [
 			'authcode',
@@ -35,6 +47,9 @@ class Test_Redact_Metadata extends TestCase {
 		$this->assertEquals( 'admin', $redacted['$_POST']['log'] );
 	}
 
+	/**
+	 * Redacts the TOTP key and code sent to the REST API.
+	 */
 	function test_redact_two_factor_totp_rest_setup() {
 		$metadata = [
 			'$_POST' => [
