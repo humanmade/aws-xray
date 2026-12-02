@@ -52,6 +52,9 @@ class Test_Redact_Metadata extends TestCase {
 	 */
 	function test_redact_two_factor_totp_rest_setup() {
 		$metadata = [
+			'$_SERVER' => [
+				'REQUEST_URI' => '/wp-json/two-factor/1.0/totp',
+			],
 			'$_POST' => [
 				'user_id' => '1',
 				'key'     => 'PRCUONRZ',
@@ -63,5 +66,24 @@ class Test_Redact_Metadata extends TestCase {
 		$this->assertEquals( 'REDACTED', $redacted['$_POST']['key'] );
 		$this->assertEquals( 'REDACTED', $redacted['$_POST']['code'] );
 		$this->assertEquals( '1', $redacted['$_POST']['user_id'] );
+	}
+
+	/**
+	 * Keeps generic key and code fields on other requests.
+	 */
+	function test_keeps_key_and_code_on_other_requests() {
+		$metadata = [
+			'$_SERVER' => [
+				'REQUEST_URI' => '/wp-admin/admin-ajax.php',
+			],
+			'$_POST' => [
+				'key'  => 'foo',
+				'code' => 'bar',
+			],
+		];
+
+		$redacted = redact_metadata( $metadata );
+		$this->assertEquals( 'foo', $redacted['$_POST']['key'] );
+		$this->assertEquals( 'bar', $redacted['$_POST']['code'] );
 	}
 }

@@ -1014,10 +1014,15 @@ function redact_metadata( $metadata ) {
 			'two-factor-backup-code',
 			'two-factor-totp-authcode',
 			'two-factor-totp-key',
-			'key',
-			'code',
 		],
 	];
+
+	$request_uri = $metadata['$_SERVER']['REQUEST_URI'] ?? '';
+	$rest_route = $metadata['$_GET']['rest_route'] ?? '';
+	if ( strpos( $request_uri . $rest_route, 'two-factor/1.0/totp' ) !== false ) {
+		$redact_keys_required['$_POST'][] = 'key';
+		$redact_keys_required['$_POST'][] = 'code';
+	}
 
 	$redact_keys = array_merge_recursive( $redact_keys_default, $redact_keys_required );
 
