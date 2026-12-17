@@ -26,6 +26,33 @@ class Test_Redact_Metadata extends TestCase {
 	}
 
 	/**
+	 * Redacts authorization headers and credentials parsed by PHP.
+	 */
+	public function test_redact_authorization_credentials() {
+		$credentials = [
+			'HTTP_AUTHORIZATION',
+			'REDIRECT_HTTP_AUTHORIZATION',
+			'REDIRECT_REDIRECT_HTTP_AUTHORIZATION',
+			'HTTP_PROXY_AUTHORIZATION',
+			'REDIRECT_HTTP_PROXY_AUTHORIZATION',
+			'REDIRECT_REDIRECT_HTTP_PROXY_AUTHORIZATION',
+			'PHP_AUTH_USER',
+			'PHP_AUTH_PW',
+			'PHP_AUTH_DIGEST',
+		];
+		$other       = [
+			'HTTP_ACCEPT'        => 'application/json',
+			'REDIRECT_HTTP_HOST' => 'example.org',
+		];
+		$metadata    = [
+			'$_SERVER' => array_fill_keys( $credentials, 'example' ) + $other,
+		];
+
+		$redacted = redact_metadata( $metadata );
+		$this->assertSame( array_fill_keys( $credentials, 'REDACTED' ) + $other, $redacted['$_SERVER'] );
+	}
+
+	/**
 	 * Redacts Two Factor form fields.
 	 */
 	function test_redact_two_factor_codes() {
