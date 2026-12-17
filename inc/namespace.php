@@ -1005,7 +1005,17 @@ function redact_metadata( $metadata ) {
 	}
 
 	$redact_keys_required = [
-		'$_POST' => [
+		// The initial trace can run before WordPress filters are available.
+		'$_SERVER' => [
+			'HTTP_AUTHORIZATION',
+			'REDIRECT_HTTP_AUTHORIZATION',
+			'HTTP_PROXY_AUTHORIZATION',
+			'REDIRECT_HTTP_PROXY_AUTHORIZATION',
+			'PHP_AUTH_USER',
+			'PHP_AUTH_PW',
+			'PHP_AUTH_DIGEST',
+		],
+		'$_POST'   => [
 			'pwd',
 			'pass1',
 			'pass2',
