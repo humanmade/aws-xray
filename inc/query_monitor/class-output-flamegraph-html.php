@@ -1,21 +1,40 @@
 <?php
+/**
+ * X-Ray flamegraph panel for Query Monitor.
+ */
 
 namespace HM\Platform\XRay\Query_Monitor;
 
 use QM_Collector;
 use QM_Output_Html;
 
+/**
+ * Display sampled call stacks and timing totals.
+ */
 class Output_Flamegraph_Html extends QM_Output_Html {
 
+	/**
+	 * Connect the panel to its collector and register its menu item.
+	 *
+	 * @param QM_Collector $collector X-Ray segment collector.
+	 */
 	public function __construct( QM_Collector $collector ) {
 		parent::__construct( $collector );
 		add_filter( 'qm/output/panel_menus', [ $this, 'panel_menu' ], 40 );
 	}
 
+	/**
+	 * Get the panel title.
+	 *
+	 * @return string Translated panel title.
+	 */
 	public function name() {
 		return __( 'Flamegraph', 'aws-xray' );
 	}
 
+	/**
+	 * Render the flamegraph panel when a sampled profile is available.
+	 */
 	public function output() {
 		$xhprof = null;
 		$end_trace = null;
@@ -80,10 +99,10 @@ class Output_Flamegraph_Html extends QM_Output_Html {
 	}
 
 	/**
-	 * Add the Flamegraph child menu item to the Query Monitor panel menu.
+	 * Add the flamegraph to the X-Ray submenu.
 	 *
-	 * @param array $menu
-	 * @return array
+	 * @param array $menu Query Monitor panel menu.
+	 * @return array Menu including the flamegraph panel.
 	 */
 	public function panel_menu( array $menu ) : array {
 		$menu['aws-xray']['children'][] = [
