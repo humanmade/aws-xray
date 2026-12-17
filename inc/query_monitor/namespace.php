@@ -1,33 +1,37 @@
 <?php
+/**
+ * Query Monitor integration for AWS X-Ray.
+ */
 
 namespace HM\Platform\XRay\Query_Monitor;
 
 use QM_Collectors;
 use QM_Dispatchers;
 
+/**
+ * Register the hooks for the X-Ray collector and panels.
+ */
 function bootstrap() {
 	add_filter( 'qm/outputter/html', __NAMESPACE__ . '\\register_qm_output_html' );
 	add_filter( 'qm/collectors', __NAMESPACE__ . '\\register_qm_collector' );
 }
 
 /**
- * Register the Query Monitor collector for XRay
+ * Register the X-Ray collector and prepare its panels for display.
  *
- * @param array $collectors
- * @return array
+ * @param array $collectors Registered Query Monitor collectors.
+ * @return array Collectors including X-Ray.
  */
 function register_qm_collector( array $collectors ) : array {
-	// When the collector registration happens, also enquque the scripts.
-	// This is checked for use in maybe_enqueue_assets.
 	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\maybe_enqueue_assets' );
 	add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\maybe_enqueue_assets' );
 	add_action( 'login_enqueue_scripts', __NAMESPACE__ . '\\maybe_enqueue_assets' );
 	add_action( 'enqueue_embed_scripts', __NAMESPACE__ . '\\maybe_enqueue_assets' );
 
-	// Disable Xray ending the request on processing data.
+	// Keep the response open until Query Monitor has rendered the panels.
 	add_filter( 'aws_xray.use_fastcgi_finish_request', '__return_false' );
 
-	// Make sure the XRay shutdown function runs before the Query Monitor one.
+	// Finish the trace before Query Monitor renders it.
 	remove_filter( 'shutdown', 'HM\\Platform\\XRay\\on_shutdown_action' );
 	add_filter( 'shutdown', 'HM\\Platform\\XRay\\on_shutdown_action', -1 );
 
@@ -36,11 +40,12 @@ function register_qm_collector( array $collectors ) : array {
 
 	return $collectors;
 }
+
 /**
- * Register the HTML outputter for the Xray panel
+ * Register the X-Ray segment and flamegraph panels.
  *
- * @param array $output
- * @return array
+ * @param array $output Registered Query Monitor HTML output handlers.
+ * @return array Output handlers including both X-Ray panels.
  */
 function register_qm_output_html( array $output ) : array {
 	require_once __DIR__ . '/class-output-html.php';
@@ -56,7 +61,6 @@ function register_qm_output_html( array $output ) : array {
  * Enqueue the assets for the Query Monitor custom panel.
  */
 function maybe_enqueue_assets() {
-	/** @var QM_Dispatcher_Html $html_dispatcher */
 	$html_dispatcher = QM_Dispatchers::get( 'html' );
 	if ( ! $html_dispatcher || ! $html_dispatcher->user_can_view() ) {
 		return;
