@@ -30,23 +30,26 @@ class Test_Redact_Metadata extends TestCase {
 	 */
 	public function test_redact_authorization_credentials() {
 		$credentials = [
-			'HTTP_AUTHORIZATION'                => 'Bearer example-token',
-			'REDIRECT_HTTP_AUTHORIZATION'       => 'Basic example',
-			'HTTP_PROXY_AUTHORIZATION'          => 'Basic example',
-			'REDIRECT_HTTP_PROXY_AUTHORIZATION' => 'Basic example',
-			'PHP_AUTH_USER'                     => 'example-user',
-			'PHP_AUTH_PW'                       => 'example-password',
-			'PHP_AUTH_DIGEST'                   => 'example-digest',
+			'HTTP_AUTHORIZATION',
+			'REDIRECT_HTTP_AUTHORIZATION',
+			'REDIRECT_REDIRECT_HTTP_AUTHORIZATION',
+			'HTTP_PROXY_AUTHORIZATION',
+			'REDIRECT_HTTP_PROXY_AUTHORIZATION',
+			'REDIRECT_REDIRECT_HTTP_PROXY_AUTHORIZATION',
+			'PHP_AUTH_USER',
+			'PHP_AUTH_PW',
+			'PHP_AUTH_DIGEST',
 		];
-		$metadata = [
-			'$_SERVER' => $credentials + [ 'HTTP_ACCEPT' => 'application/json' ],
+		$other       = [
+			'HTTP_ACCEPT'        => 'application/json',
+			'REDIRECT_HTTP_HOST' => 'example.org',
+		];
+		$metadata    = [
+			'$_SERVER' => array_fill_keys( $credentials, 'example' ) + $other,
 		];
 
 		$redacted = redact_metadata( $metadata );
-		foreach ( array_keys( $credentials ) as $key ) {
-			$this->assertSame( 'REDACTED', $redacted['$_SERVER'][ $key ], $key );
-		}
-		$this->assertSame( 'application/json', $redacted['$_SERVER']['HTTP_ACCEPT'] );
+		$this->assertSame( array_fill_keys( $credentials, 'REDACTED' ) + $other, $redacted['$_SERVER'] );
 	}
 
 	/**
