@@ -1004,8 +1004,19 @@ function redact_metadata( $metadata ) {
 		$redact_keys_default = apply_filters( 'aws_xray.redact_metadata_keys', $redact_keys_default );
 	}
 
+	// Apache adds a REDIRECT_ prefix to the header on each internal redirect.
+	$auth_headers = preg_grep(
+		'/^(?:REDIRECT_)*HTTP_(?:PROXY_)?AUTHORIZATION$/D',
+		array_keys( $metadata['$_SERVER'] ?? [] )
+	);
+
 	$redact_keys_required = [
-		'$_POST' => [
+		'$_SERVER' => array_merge( $auth_headers, [
+			'PHP_AUTH_USER',
+			'PHP_AUTH_PW',
+			'PHP_AUTH_DIGEST',
+		] ),
+		'$_POST'   => [
 			'pwd',
 			'pass1',
 			'pass2',
